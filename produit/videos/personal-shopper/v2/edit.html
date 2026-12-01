@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+  body { font-family: Inter, "Noto Color Emoji", sans-serif; }
+  .shot { position: absolute; inset: 0; overflow: hidden; display: none; background: #000; }
+  .bg { position: absolute; inset: -60px; width: calc(100% + 120px); height: calc(100% + 120px); object-fit: cover; filter: blur(40px) brightness(.45) saturate(1.1); }
+  .fg { position: absolute; left: 50%; top: 50%; transform-origin: 50% 50%; }
+  .cap { position: absolute; left: 60px; right: 60px; top: 1210px; text-align: center; font-weight: 800; font-size: 96px; line-height: 1.08; letter-spacing: -.01em; color: #fff;
+    -webkit-text-stroke: 14px #000; paint-order: stroke fill; }
+  .cap span { display: inline-block; margin: 0 .12em; }
+  .cap .on { color: #FFD43B; }
+  .sticker { position: absolute; padding: 14px 30px 18px; border-radius: 22px; background: #fff; color: #0b0b0b; font-weight: 800; font-size: 104px; letter-spacing: -.03em; line-height: 1; box-shadow: 0 10px 0 rgba(0,0,0,.25); display: none; white-space: nowrap; }
+  .sticker small { font-size: 52px; font-weight: 700; }
+  .sticker.y { background: #FFD43B; }
+</style>
+</head>
+<body>
+<div class="shot" id="sh_bas"><img class="bg" src="bas.jpg"><img class="fg" id="fg_bas" src="bas.jpg" style="width:1080px;height:1076px;margin:-538px 0 0 -540px"></div>
+<div class="shot" id="sh_vestes"><img class="bg" src="vestes.jpg"><img class="fg" id="fg_vestes" src="vestes.jpg" style="width:1080px;height:1445px;margin:-722px 0 0 -540px"></div>
+<div class="shot" id="sh_wechat"><img class="bg" src="wechat.jpg"><img class="fg" id="fg_wechat" src="wechat.jpg" style="width:1080px;height:2266px;margin:-1133px 0 0 -540px"></div>
+
+<div class="sticker" id="st60" style="left:610px;top:420px;transform:rotate(-4deg)">60€</div>
+<div class="sticker y" id="st45" style="left:560px;top:430px;transform:rotate(3deg)">45€ <small>/unité</small></div>
+<div class="sticker y" id="stbio" style="left:50%;top:560px">Lien en bio</div>
+
+<div class="cap" id="cap"></div>
+
+<script>
+// ---- Timeline (seconds). Part 1 is synced to the ElevenLabs hook (pauses at 2.65, 3.56, 3.80, 4.79, 6.00).
+const W = (text, a, b) => ({ text, a, b });
+function spread(words, a, b) { // spread words over [a,b] by length
+  const w = words.map((x) => x.replace(/[^\p{L}\p{N}]/gu, '').length + 2);
+  const tot = w.reduce((s, x) => s + x, 0); let t = a;
+  return words.map((x, i) => { const d = (b - a) * w[i] / tot; const o = W(x, t, t + d); t += d; return o; });
+}
+const words = [
+  ...spread(["J'ai", 'trouvé', 'ce', 'bas', 'Running', 'Division', 'à', '60€'], 0.07, 2.65),
+  ...spread(['et', 'ces', 'deux', 'vestes'], 2.76, 3.56),
+  ...spread(['à'], 3.63, 3.80),
+  ...spread(['45€', "l'unité"], 3.90, 4.79),
+  ...spread(['chez', 'mon', 'personal', 'shopper'], 4.88, 6.00),
+  // Part 2 (no voice yet): reading pace ~3.2 words/s
+  ...spread(['Un', 'personal', 'shopper,'], 6.55, 7.45),
+  ...spread(["c'est", "quelqu'un", 'qui', 'va', 'chercher', 'des', 'runnings', 'pour', 'toi'], 7.45, 9.85),
+  ...spread(['sur', 'les', 'sites', "d'occasion", 'de', 'son', 'pays,'], 9.85, 11.75),
+  ...spread(['et', 'qui', 'te', 'les', 'envoie.'], 11.75, 12.95),
+  ...spread(['Les', 'miens,', "c'est", 'des', 'contacts', 'WeChat.'], 13.1, 14.75),
+  ...spread(['Je', 'les', 'ai', 'tous', 'mis', 'dans', 'mon', 'groupe', 'privé.'], 14.85, 17.0),
+  ...spread(['Lien', 'en', 'bio.'], 17.1, 17.9),
+];
+// chunks of max 3 words, breaking at punctuation
+const chunks = []; let cur = [];
+words.forEach((w, i) => { cur.push(w); const end = /[.,]$/.test(w.text) || cur.length === 3 || i === words.length - 1 || (words[i + 1] && words[i + 1].a - w.b > .08); if (end) { chunks.push(cur); cur = []; } });
+const KEY = new Set(['Division', '60€', 'vestes', '45€', "l'unité", 'personal', 'shopper', 'runnings', "d'occasion", 'WeChat.', 'privé.', 'bio.']);
+
+const TOTAL = 18.6;
+// shots: [id, start, end, motion(t_local)->{s, x, y}]
+const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+const hand = (t, k = 1) => ({ x: Math.sin(t * 1.7) * 6 * k + Math.sin(t * 4.3) * 2 * k, y: Math.cos(t * 1.3) * 6 * k + Math.cos(t * 3.7) * 2 * k, r: Math.sin(t * 1.1) * .25 * k });
+const punch = (t, at, amt = .12, d = .09) => t < at ? 0 : amt * ease((t - at) / d);
+const shots = [
+  ['bas', 0, 2.70, (t) => ({ s: 1.55 + .05 * t + punch(t, 1.05, .14) + punch(t, 2.1, .06), x: -30, y: 120 })],
+  ['vestes', 2.70, 4.86, (t) => ({ s: 1.58 - .2 * ease(t / .28) + punch(t, .93, .16) + .03 * t, x: 0, y: 30 })],
+  ['wechat', 4.86, 6.50, (t) => ({ s: 1.0 + .03 * t, x: 0, y: 380 - 260 * ease(t / 1.4) })],
+  ['vestes', 6.50, 9.85, (t) => ({ s: 1.9 - .05 * t, x: 60 - 30 * t, y: -260 })],
+  ['bas', 9.85, 13.05, (t) => ({ s: 2.2 - .07 * t, x: 40, y: -40 + 40 * t })],
+  ['wechat', 13.05, 18.6, (t) => ({ s: 1.05 + .02 * t, x: 0, y: 380 - 90 * t })],
+];
+const flashAt = shots.map((s) => s[1]);
+
+window.render = (t) => {
+  // shots
+  ['bas', 'vestes', 'wechat'].forEach((id) => { document.getElementById('sh_' + id).style.display = 'none'; });
+  const sh = shots.find((s) => t >= s[1] && t < s[2]) || shots[shots.length - 1];
+  const lt = t - sh[1]; const m = sh[3](lt); const h = hand(t, 1);
+  document.getElementById('sh_' + sh[0]).style.display = 'block';
+  document.getElementById('fg_' + sh[0]).style.transform = `translate(${m.x + h.x}px, ${m.y + h.y}px) rotate(${h.r}deg) scale(${m.s})`;
+  // quick zoom-blur on each cut (first 3 frames)
+  const sinceCut = Math.min(...flashAt.map((a) => (t >= a ? t - a : 99)));
+  document.getElementById('fg_' + sh[0]).style.filter = sinceCut < .1 && t > .05 ? `blur(${(1 - sinceCut / .1) * 6}px)` : 'none';
+
+  // stickers
+  const st = (id, a, b) => { const el = document.getElementById(id); const on = t >= a && t < b; el.style.display = on ? 'block' : 'none'; if (on) { const k = Math.min(1, (t - a) / .1); el.style.scale = String(1.25 - .25 * k); } };
+  st('st60', 2.2, 2.70); st('st45', 3.92, 4.86); st('stbio', 17.1, 18.6);
+  document.getElementById('stbio').style.transform = 'translateX(-50%)';
+
+  // captions
+  const ch = chunks.find((c) => t >= c[0].a - .02 && t < c[c.length - 1].b + .12);
+  const cap = document.getElementById('cap');
+  if (!ch) { cap.innerHTML = ''; return; }
+  cap.innerHTML = ch.map((w) => {
+    const active = t >= w.a && t < w.b + .05;
+    const cls = (active || (KEY.has(w.text) && t >= w.a)) ? 'on' : '';
+    return `<span class="${cls}">${w.text}</span>`;
+  }).join(' ');
+  const first = Math.min(1, (t - ch[0].a + .02) / .07);
+  cap.style.transform = `scale(${1.08 - .08 * first})`;
+};
+window.TOTAL = TOTAL;
+render(0);
+</script>
+</body>
+</html>
