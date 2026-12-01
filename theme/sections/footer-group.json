@@ -24,10 +24,117 @@
     "popup": {
       "type": "promo-popup",
       "settings": {}
+    },
+    "chat": {
+      "type": "ai-chat",
+      "blocks": {
+        "a1": {
+          "type": "answer",
+          "settings": {
+            "keywords": "paiement, payer, paypal, paysafecard, carte, apple pay, google pay, moyen",
+            "answer": "J'accepte quasiment tous les moyens de paiement 💳 : carte bancaire, Apple Pay et Google Pay via le paiement sécurisé Shopify, et aussi PayPal et Paysafecard (contacte-moi pour ces deux-là). Paiement unique, sans abonnement 🔒"
+          }
+        },
+        "a2": {
+          "type": "answer",
+          "settings": {
+            "keywords": "contenu, inclus, dans le pack, qu'est-ce qu, il y a quoi, groupe prive",
+            "answer": "Dans le Groupe Privé 👟 : 5 fournisseurs de running authentique, 1 fournisseur Essentials authentique, le bot Vinted UK et FR, +50 plateformes de seconde main, 5 plateformes de neuf avec étiquette, des fournisseurs de luxe, des agents de livraison, des liens rentables, le tuto Vinted UK et un espace achat/vente entre membres."
+          }
+        },
+        "a3": {
+          "type": "answer",
+          "settings": {
+            "keywords": "acces, recevoir, recu, lien, telegram, apres l'achat, apres paiement",
+            "answer": "Dès que ton paiement est confirmé, tu reçois ton lien d'invitation Telegram personnel 📲 Ouvre-le depuis le compte Telegram qui doit rejoindre le groupe. Rien reçu ? Vérifie tes spams, puis contacte-moi avec ton numéro de commande."
+          }
+        },
+        "a4": {
+          "type": "answer",
+          "settings": {
+            "keywords": "wechat, alo, essentials, fear of god",
+            "answer": "Le pack WeChat 💬 te donne 2 contacts fournisseurs : ensembles Essentials Fear of God autour de 50 € et ensembles Alo autour de 90 € (prix des vendeurs, hors livraison). Les contacts te sont envoyés après le paiement."
+          }
+        },
+        "a5": {
+          "type": "answer",
+          "settings": {
+            "keywords": "vinted, niche, ebook",
+            "answer": "Le pack Niches Vinted 📘 c'est un ebook avec +35 niches Vinted : où acheter chaque niche pas cher, à quel prix revendre et comment faire des annonces qui vendent."
+          }
+        },
+        "a6": {
+          "type": "answer",
+          "settings": {
+            "keywords": "bot",
+            "answer": "Le bot Vinted UK et FR 🤖 t'envoie sur Telegram les nouvelles annonces selon tes mots-clés. Il n'achète rien à ta place : c'est toi qui décides."
+          }
+        },
+        "a7": {
+          "type": "answer",
+          "settings": {
+            "keywords": "gagner, gain, rentable, argent, benefice",
+            "answer": "Ça dépend de ton budget, du temps que tu y passes et du marché 📈 Je ne peux pas te promettre un chiffre : les exemples sur le site sont des résultats individuels."
+          }
+        },
+        "a8": {
+          "type": "answer",
+          "settings": {
+            "keywords": "rembourse, retractation, annuler",
+            "answer": "C'est un contenu numérique livré tout de suite après le paiement, donc pas de rétractation. Si tu as un souci technique pour entrer dans le groupe, contacte-moi et je t'envoie un nouveau lien 🙏"
+          }
+        },
+        "a9": {
+          "type": "answer",
+          "settings": {
+            "keywords": "livraison, delai, combien de temps, agent",
+            "answer": "Ça dépend du fournisseur ou de la plateforme 📦 Les délais et les agents de livraison (les moins chers et les plus rapides) sont expliqués dans le groupe."
+          }
+        },
+        "a10": {
+          "type": "answer",
+          "settings": {
+            "keywords": "authentique, vrai, fake, contrefacon, original",
+            "answer": "Les fournisseurs et plateformes sont choisis pour des articles authentiques, souvent neufs avec étiquette ✅ Dans le groupe, on t'explique aussi comment vérifier une pièce avant d'acheter."
+          }
+        },
+        "a11": {
+          "type": "answer",
+          "settings": {
+            "keywords": "debut, debutant, commencer, jamais fait",
+            "answer": "Oui, c'est fait pour toi 🏁 Le groupe explique par où commencer, où acheter et comment revendre, et tu peux poser tes questions."
+          }
+        },
+        "a12": {
+          "type": "answer",
+          "settings": {
+            "keywords": "contact, snap, parler, humain, joindre",
+            "answer": "Pour toute autre question, n'hésite pas à me contacter via la page contact 💬"
+          }
+        }
+      },
+      "block_order": [
+        "a1",
+        "a2",
+        "a3",
+        "a4",
+        "a5",
+        "a6",
+        "a7",
+        "a8",
+        "a9",
+        "a10",
+        "a11",
+        "a12"
+      ],
+      "settings": {
+        "contact_link": "/pages/contact"
+      }
     }
   },
   "order": [
     "footer",
-    "popup"
+    "popup",
+    "chat"
   ]
 }

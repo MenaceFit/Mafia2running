@@ -1,0 +1,252 @@
+{%- liquid
+  assign contact = section.settings.contact_link | default: '/pages/contact'
+-%}
+{%- if section.settings.enabled -%}
+<div class="aic" data-aic data-endpoint="{{ section.settings.endpoint | escape }}" data-contact="{{ contact | escape }}">
+  <button type="button" class="aic__fab" data-aic-toggle aria-expanded="false" aria-controls="AicPanel-{{ section.id }}" aria-label="Ouvrir l'assistant">
+    <svg class="aic__ico aic__ico--chat" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A3.5 3.5 0 0 1 7.5 2h9A3.5 3.5 0 0 1 20 5.5v7a3.5 3.5 0 0 1-3.5 3.5H11l-4.6 3.6c-.6.5-1.4 0-1.4-.7V16a3.5 3.5 0 0 1-1-2.5Z" fill="currentColor"/><circle cx="8.5" cy="9" r="1.2" fill="#111"/><circle cx="12" cy="9" r="1.2" fill="#111"/><circle cx="15.5" cy="9" r="1.2" fill="#111"/></svg>
+    <svg class="aic__ico aic__ico--close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    {%- if section.settings.teaser != blank -%}<span class="aic__teaser" data-aic-teaser hidden>{{ section.settings.teaser }}</span>{%- endif -%}
+  </button>
+
+  <div class="aic__panel" id="AicPanel-{{ section.id }}" role="dialog" aria-label="{{ section.settings.name | escape }}" data-aic-panel hidden>
+    <div class="aic__head">
+      <span class="aic__avatar" aria-hidden="true">
+        {%- if settings.logo != blank -%}{{ settings.logo | image_url: width: 96 | image_tag: alt: '', width: 40, height: 40, loading: 'lazy' }}{%- else -%}MR{%- endif -%}
+      </span>
+      <div class="aic__who">
+        <p class="aic__name">{{ section.settings.name }}</p>
+        <p class="aic__status"><span class="aic__dot" aria-hidden="true"></span>{{ section.settings.status }}</p>
+      </div>
+      <button type="button" class="aic__x" data-aic-close aria-label="Fermer">✕</button>
+    </div>
+
+    <div class="aic__log" data-aic-log aria-live="polite"></div>
+
+    {%- assign chips = section.settings.chips | newline_to_br | split: '<br />' -%}
+    <div class="aic__chips" data-aic-chips>
+      {%- for chip in chips -%}
+        {%- assign c = chip | strip -%}
+        {%- if c != blank -%}<button type="button" class="aic__chip" data-aic-chip>{{ c }}</button>{%- endif -%}
+      {%- endfor -%}
+    </div>
+
+    <form class="aic__form" data-aic-form>
+      <label for="AicInput-{{ section.id }}" class="visually-hidden">Ta question</label>
+      <input id="AicInput-{{ section.id }}" type="text" maxlength="500" autocomplete="off" placeholder="{{ section.settings.placeholder | escape }}" data-aic-input>
+      <button type="submit" class="aic__send" aria-label="Envoyer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-6 16-2.5-6.5Z" fill="currentColor"/></svg>
+      </button>
+    </form>
+    {%- if section.settings.legal != blank -%}<p class="aic__legal">{{ section.settings.legal }}</p>{%- endif -%}
+  </div>
+
+  <template data-aic-welcome>{{ section.settings.welcome }}</template>
+  <template data-aic-unknown>{{ section.settings.unknown }}</template>
+  {%- for block in section.blocks -%}
+    <template data-aic-faq data-keys="{{ block.settings.keywords | escape }}" {{ block.shopify_attributes }}>{{ block.settings.answer }}</template>
+  {%- endfor -%}
+</div>
+{%- endif -%}
+
+{% stylesheet %}
+  .aic { --gold: var(--c-gold, #d4af37); --grad: linear-gradient(135deg, #fbe9a8, var(--c-gold, #d4af37) 50%, #a8822a); position: fixed; right: 14px; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 60; font-size: 15px; }
+  @media (min-width: 990px) { .aic { right: 24px; bottom: 24px; } }
+  .aic__fab { position: relative; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; color: #111; background: var(--grad); box-shadow: 0 0 0 1px rgba(255,236,170,.5) inset, 0 0 26px rgba(212,175,55,.6), 0 12px 28px rgba(0,0,0,.5); transition: transform .3s cubic-bezier(.22,1,.36,1); animation: aicGlow 2.8s ease-in-out infinite; }
+  .aic__fab:hover { transform: scale(1.06); }
+  .aic__ico { width: 28px; height: 28px; grid-area: 1 / 1; transition: transform .35s, opacity .25s; }
+  .aic__ico--close { opacity: 0; transform: rotate(-90deg) scale(.6); }
+  .aic.is-open .aic__ico--chat { opacity: 0; transform: rotate(90deg) scale(.6); }
+  .aic.is-open .aic__ico--close { opacity: 1; transform: none; }
+  .aic.is-open .aic__fab { animation: none; }
+  .aic__teaser { position: absolute; right: 68px; top: 50%; transform: translateY(-50%); white-space: nowrap; padding: 9px 14px; border-radius: 14px 14px 4px 14px; background: #111; color: #fff; font-size: .85rem; font-weight: 600; border: 1px solid rgba(212,175,55,.5); box-shadow: 0 0 18px rgba(212,175,55,.25); animation: aicPop .5s cubic-bezier(.22,1,.36,1) both; }
+  .aic__teaser[hidden] { display: none; }
+
+  .aic__panel { position: absolute; right: 0; bottom: 72px; width: min(370px, calc(100vw - 28px)); height: min(560px, calc(100vh - 190px)); display: flex; flex-direction: column; border-radius: 24px; overflow: hidden; color: #fff;
+    background: radial-gradient(90% 40% at 50% 0%, rgba(212,175,55,.16), transparent 70%), #0b0b0e; border: 1px solid rgba(212,175,55,.5); box-shadow: 0 0 34px rgba(212,175,55,.22), 0 30px 70px rgba(0,0,0,.65); transform-origin: bottom right; animation: aicOpen .35s cubic-bezier(.22,1,.36,1); }
+  .aic__panel[hidden] { display: none; }
+  @media (min-width: 990px) { .aic__panel { height: min(600px, calc(100vh - 120px)); } }
+  .aic__head { display: flex; align-items: center; gap: 12px; padding: 14px 14px 12px; border-bottom: 1px solid rgba(212,175,55,.2); }
+  .aic__avatar { width: 40px; height: 40px; flex: none; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--grad); color: #111; font-weight: 800; box-shadow: 0 0 14px rgba(212,175,55,.5); }
+  .aic__avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .aic__who { flex: 1; min-width: 0; }
+  .aic__name { font-weight: 800; line-height: 1.2; }
+  .aic__status { display: flex; align-items: center; gap: 6px; font-size: .78rem; color: #a5a5a5; }
+  .aic__dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 8px #34d399; }
+  .aic__x { width: 34px; height: 34px; border-radius: 50%; color: #ccc; border: 1px solid rgba(255,255,255,.12); }
+
+  .aic__log { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; overscroll-behavior: contain; }
+  .aic__msg { max-width: 86%; padding: 10px 13px; border-radius: 16px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; animation: aicPop .35s cubic-bezier(.22,1,.36,1) both; }
+  .aic__msg--bot { align-self: flex-start; background: rgba(255,255,255,.06); border: 1px solid rgba(212,175,55,.22); border-bottom-left-radius: 5px; }
+  .aic__msg--me { align-self: flex-end; background: var(--grad); color: #111; font-weight: 600; border-bottom-right-radius: 5px; }
+  .aic__msg a { color: var(--gold); text-decoration: underline; }
+  .aic__typing { display: inline-flex; gap: 4px; }
+  .aic__typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); animation: aicDot 1s infinite ease-in-out; }
+  .aic__typing i:nth-child(2) { animation-delay: .15s; } .aic__typing i:nth-child(3) { animation-delay: .3s; }
+
+  .aic__chips { display: flex; gap: 8px; overflow-x: auto; padding: 0 14px 10px; scrollbar-width: none; }
+  .aic__chips::-webkit-scrollbar { display: none; }
+  .aic__chips[hidden] { display: none; }
+  .aic__chip { flex: none; padding: 8px 12px; border-radius: 999px; border: 1px solid rgba(212,175,55,.55); color: #fff; font-size: .85rem; background: rgba(212,175,55,.06); transition: background-color .2s, box-shadow .2s; }
+  .aic__chip:hover { background: rgba(212,175,55,.16); box-shadow: 0 0 12px rgba(212,175,55,.3); }
+  .aic__form { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid rgba(212,175,55,.2); }
+  .aic__form input { flex: 1; min-width: 0; min-height: 46px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.14); background: #16161a; color: #fff; font-size: 16px; }
+  .aic__form input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212,175,55,.2); }
+  .aic__send { width: 46px; height: 46px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--grad); color: #111; }
+  .aic__send svg { width: 20px; height: 20px; }
+  .aic__send:disabled { opacity: .5; }
+  .aic__legal { padding: 0 14px 10px; font-size: .68rem; color: #6f6f6f; text-align: center; }
+
+  html.aic-lock { overflow: hidden; }
+  @media (max-width: 749px) {
+    .aic.is-open { inset: 0; right: 0; bottom: 0; }
+    .aic.is-open .aic__fab { display: none; }
+    .aic__panel { position: fixed; inset: 0; width: auto; height: auto; border-radius: 0; border: 0; padding-bottom: env(safe-area-inset-bottom); }
+  }
+  @keyframes aicGlow { 50% { box-shadow: 0 0 0 1px rgba(255,236,170,.6) inset, 0 0 40px rgba(212,175,55,.85), 0 12px 28px rgba(0,0,0,.5); } }
+  @keyframes aicOpen { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+  @keyframes aicPop { from { opacity: 0; transform: translateY(6px); } }
+  @keyframes aicDot { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-4px); } }
+  @media (prefers-reduced-motion: reduce) { .aic__fab, .aic__panel, .aic__msg, .aic__teaser, .aic__typing i { animation: none; } }
+{% endstylesheet %}
+
+{% javascript %}
+  (() => {
+    const root = document.querySelector('[data-aic]');
+    if (!root || root.dataset.ready) return;
+    root.dataset.ready = '1';
+    const $ = (s) => root.querySelector(s);
+    const panel = $('[data-aic-panel]'), toggle = $('[data-aic-toggle]'), log = $('[data-aic-log]');
+    const form = $('[data-aic-form]'), input = $('[data-aic-input]'), chips = $('[data-aic-chips]');
+    const sendBtn = form.querySelector('button');
+    const endpoint = root.dataset.endpoint.trim();
+    const contact = root.dataset.contact;
+    const tpl = (s) => (root.querySelector(s) || {}).innerHTML || '';
+    const decode = (h) => { const t = document.createElement('textarea'); t.innerHTML = h; return t.value.trim(); };
+    const welcome = decode(tpl('[data-aic-welcome]'));
+    const unknown = decode(tpl('[data-aic-unknown]'));
+    const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const faq = Array.from(root.querySelectorAll('[data-aic-faq]')).map((t) => ({
+      keys: norm(t.dataset.keys || '').split(',').map((k) => k.trim()).filter(Boolean),
+      answer: decode(t.innerHTML),
+    }));
+    const KEY = 'aic-history';
+    let history = [];
+    try { history = JSON.parse(sessionStorage.getItem(KEY) || '[]'); } catch (e) { history = []; }
+    const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(history.slice(-20))); } catch (e) {} };
+
+    const bubble = (role, text) => {
+      const el = document.createElement('div');
+      el.className = 'aic__msg ' + (role === 'user' ? 'aic__msg--me' : 'aic__msg--bot');
+      // Plain text only; turn the contact mention into a link.
+      el.textContent = text;
+      if (role !== 'user' && /page contact|contacter le vendeur|me contacter/i.test(text) && contact) {
+        const a = document.createElement('a'); a.href = contact; a.textContent = ' → Contact';
+        el.appendChild(a);
+      }
+      log.appendChild(el);
+      log.scrollTop = log.scrollHeight;
+      return el;
+    };
+    const typing = () => {
+      const el = document.createElement('div');
+      el.className = 'aic__msg aic__msg--bot';
+      el.innerHTML = '<span class="aic__typing" aria-label="L’assistant écrit"><i></i><i></i><i></i></span>';
+      log.appendChild(el); log.scrollTop = log.scrollHeight;
+      return el;
+    };
+    const localAnswer = (q) => {
+      const n = norm(q);
+      let best = null, score = 0;
+      faq.forEach((f) => { const s = f.keys.reduce((acc, k) => acc + (n.includes(k) ? k.length : 0), 0); if (s > score) { score = s; best = f; } });
+      return best ? best.answer : unknown;
+    };
+    const ask = async (q) => {
+      q = q.trim().slice(0, 500);
+      if (!q) return;
+      bubble('user', q);
+      history.push({ role: 'user', content: q });
+      save();
+      chips.hidden = true;
+      input.value = ''; sendBtn.disabled = true;
+      const dots = typing();
+      let reply = '';
+      if (endpoint) {
+        try {
+          const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 30000);
+          const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: history }), signal: ctrl.signal });
+          clearTimeout(timer);
+          const data = await res.json().catch(() => ({}));
+          reply = res.ok ? data.reply : (res.status === 429 ? data.error : '');
+        } catch (e) { reply = ''; }
+      } else {
+        await new Promise((r) => setTimeout(r, 600));
+      }
+      if (!reply) reply = localAnswer(q);
+      dots.remove();
+      bubble('assistant', reply);
+      history.push({ role: 'assistant', content: reply });
+      save();
+      sendBtn.disabled = false;
+      window.themeTrack && window.themeTrack('chat_question', {});
+    };
+
+    const open = () => {
+      root.classList.add('is-open'); panel.hidden = false; toggle.setAttribute('aria-expanded', 'true');
+      const teaser = $('[data-aic-teaser]'); if (teaser) teaser.hidden = true;
+      if (matchMedia('(max-width: 749px)').matches) document.documentElement.classList.add('aic-lock');
+      if (!log.children.length) {
+        if (welcome) bubble('assistant', welcome);
+        history.forEach((m) => bubble(m.role, m.content));
+        if (history.length) chips.hidden = true;
+      }
+      setTimeout(() => input.focus({ preventScroll: true }), 50);
+    };
+    const close = () => {
+      root.classList.remove('is-open'); panel.hidden = true; toggle.setAttribute('aria-expanded', 'false');
+      document.documentElement.classList.remove('aic-lock');
+      toggle.focus({ preventScroll: true });
+    };
+    toggle.addEventListener('click', () => (panel.hidden ? open() : close()));
+    $('[data-aic-close]').addEventListener('click', close);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) close(); });
+    form.addEventListener('submit', (e) => { e.preventDefault(); ask(input.value); });
+    chips.addEventListener('click', (e) => { const c = e.target.closest('[data-aic-chip]'); if (c) ask(c.textContent); });
+
+    const teaser = $('[data-aic-teaser]');
+    if (teaser) setTimeout(() => { if (panel.hidden) teaser.hidden = false; setTimeout(() => { teaser.hidden = true; }, 7000); }, 8000);
+    if (window.Shopify && window.Shopify.designMode) {
+      document.addEventListener('shopify:section:select', (e) => { if (e.target.contains(root)) open(); });
+    }
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Assistant IA",
+  "settings": [
+    { "type": "checkbox", "id": "enabled", "label": "Afficher l'assistant", "default": true },
+    { "type": "text", "id": "endpoint", "label": "Adresse du serveur IA", "info": "Ex. : https://mon-assistant.onrender.com/chat. Vide = l'assistant répond seulement avec les réponses ci-dessous (blocs « Réponse »)." },
+    { "type": "text", "id": "name", "label": "Nom", "default": "Assistant Mafia Running" },
+    { "type": "text", "id": "status", "label": "Statut", "default": "Répond en quelques secondes" },
+    { "type": "textarea", "id": "welcome", "label": "Message d'accueil", "default": "Salut 👋 Je suis l'assistant de Mafia Running. Pose-moi ta question sur les packs, le paiement ou l'accès au groupe !" },
+    { "type": "textarea", "id": "chips", "label": "Questions rapides (une par ligne)", "default": "Qu'est-ce qu'il y a dans le pack ?\nQuels moyens de paiement ?\nComment je reçois mon accès ?\nC'est quoi le pack WeChat ?" },
+    { "type": "text", "id": "placeholder", "label": "Texte du champ", "default": "Écris ta question…" },
+    { "type": "text", "id": "teaser", "label": "Petite bulle d'invitation", "default": "Une question ? 💬" },
+    { "type": "textarea", "id": "unknown", "label": "Réponse quand l'assistant ne sait pas", "default": "Je n'ai pas la réponse à ça 🙏 Pour toute autre question, n'hésite pas à me contacter via la page contact." },
+    { "type": "url", "id": "contact_link", "label": "Lien de contact", "info": "Vide = /pages/contact." },
+    { "type": "text", "id": "legal", "label": "Mention sous le champ", "default": "Assistant automatique (IA) : il peut se tromper. Ne partage pas de données bancaires." }
+  ],
+  "blocks": [
+    {
+      "type": "answer",
+      "name": "Réponse",
+      "settings": [
+        { "type": "text", "id": "keywords", "label": "Mots-clés (séparés par des virgules)", "info": "Ex. : paiement, paypal, carte" },
+        { "type": "textarea", "id": "answer", "label": "Réponse" }
+      ]
+    }
+  ],
+  "presets": [ { "name": "Assistant IA" } ]
+}
+{% endschema %}
