@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<style>
+  :root { --gold: #D4AF37; --hi: #FBE9A8; --lo: #A8822A; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+  body { font-family: "Inter Display", Inter, "Noto Color Emoji", sans-serif; color: #fff; }
+  .stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #050507; }
+  .layer { position: absolute; inset: 0; opacity: 0; will-change: transform, opacity; }
+  .center { display: grid; place-items: center; align-content: center; text-align: center; }
+  .cap { font-weight: 900; letter-spacing: -.02em; line-height: 1.02; text-transform: uppercase;
+    -webkit-text-stroke: 3px #000; paint-order: stroke fill; text-shadow: 0 8px 0 rgba(0,0,0,.35), 0 0 40px rgba(0,0,0,.6); }
+  .gold { background: linear-gradient(135deg, var(--hi), var(--gold) 50%, var(--lo)); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 0; text-shadow: none; filter: drop-shadow(0 6px 0 rgba(0,0,0,.6)) drop-shadow(0 0 28px rgba(212,175,55,.6)); }
+  .word { display: inline-block; }
+  .tag { position: absolute; padding: 18px 40px; border-radius: 28px; font-weight: 900; font-size: 150px; line-height: 1; letter-spacing: -.04em; }
+  .tag--old { background: #fff; color: #111; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+  .tag--new { background: linear-gradient(135deg, var(--hi), var(--gold) 50%, var(--lo)); color: #111; box-shadow: 0 0 80px rgba(212,175,55,.9), 0 20px 60px rgba(0,0,0,.6); }
+  .strike { position: absolute; left: -6%; top: 48%; height: 18px; width: 112%; background: #ff2d2d; border-radius: 9px; transform-origin: left center; transform: rotate(-12deg) scaleX(0); box-shadow: 0 0 20px rgba(255,45,45,.8); }
+  .pill { display: inline-flex; align-items: center; gap: 14px; padding: 18px 34px; border-radius: 999px; font-weight: 800; font-size: 46px; background: rgba(0,0,0,.72); border: 3px solid rgba(212,175,55,.8); box-shadow: 0 0 30px rgba(212,175,55,.5); }
+  .bar { position: absolute; top: 0; left: 0; height: 12px; background: linear-gradient(90deg, var(--lo), var(--hi)); box-shadow: 0 0 20px var(--gold); z-index: 50; }
+  .flash { position: absolute; inset: 0; background: #fff; opacity: 0; z-index: 40; pointer-events: none; }
+  .glow { position: absolute; inset: -20%; background: radial-gradient(40% 30% at 50% 40%, rgba(212,175,55,.35), transparent 70%); }
+  .beat { position: absolute; left: 70px; right: 70px; top: 640px; display: grid; justify-items: center; gap: 40px; text-align: center; opacity: 0; }
+  .beat .emo { font-size: 230px; line-height: 1; filter: drop-shadow(0 0 40px rgba(212,175,55,.5)); }
+  .beat .txt { font-size: 92px; }
+  .dots { position: absolute; bottom: 330px; left: 0; right: 0; display: flex; justify-content: center; gap: 22px; }
+  .dots i { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.2); border: 3px solid rgba(212,175,55,.6); }
+  .dots i.on { background: var(--gold); box-shadow: 0 0 20px var(--gold); }
+  .phone { position: absolute; left: 50%; top: 600px; width: 560px; height: 1176px; margin-left: -280px; border-radius: 64px; overflow: hidden; border: 10px solid #1b1b1b; box-shadow: 0 0 0 4px rgba(212,175,55,.7), 0 0 90px rgba(212,175,55,.45), 0 40px 90px rgba(0,0,0,.8); background: #111; }
+  .phone img { width: 100%; height: 100%; object-fit: cover; }
+  .lock { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 22px 34px; border-radius: 24px; background: rgba(0,0,0,.75); border: 3px solid var(--gold); font-weight: 900; font-size: 38px; white-space: nowrap; }
+  .wechat { display: inline-flex; align-items: center; gap: 16px; padding: 16px 34px; border-radius: 999px; background: #07c160; color: #fff; font-weight: 900; font-size: 56px; box-shadow: 0 0 50px rgba(7,193,96,.7); }
+  .cta { display: inline-flex; padding: 34px 70px; border-radius: 999px; font-weight: 900; font-size: 84px; color: #111; background: linear-gradient(135deg, var(--hi), var(--gold) 50%, var(--lo)); box-shadow: 0 0 0 6px rgba(255,236,170,.5) inset, 0 0 90px rgba(212,175,55,.9); }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="bar" id="bar"></div>
+  <div class="flash" id="flash"></div>
+
+  <!-- 1. HOOK -->
+  <div class="layer" id="s1">
+    <img id="veste" src="veste.jpg" alt="" style="position:absolute;left:0;top:300px;width:1080px;height:1445px;object-fit:cover;transform-origin:50% 45%">
+    <div style="position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.85) 0%, rgba(0,0,0,.1) 26%, rgba(0,0,0,.05) 60%, rgba(0,0,0,.85) 100%)"></div>
+    <div class="cap" style="position:absolute;top:120px;left:40px;right:40px;text-align:center;font-size:96px">
+      <span class="word" id="w1">J'ai trouvé</span> <span class="word" id="w2">cette veste</span><br>
+      <span class="word gold" id="w3" style="font-size:104px">Running Division</span>
+    </div>
+    <div id="tagOld" class="tag tag--old" style="left:120px;top:1040px">60 €<span class="strike" id="strike"></span></div>
+    <div id="tagNew" class="tag tag--new" style="right:90px;top:1210px">45 €</div>
+    <div class="cap" id="unite" style="position:absolute;right:110px;top:1400px;font-size:64px">l'unité 🤯</div>
+    <div style="position:absolute;bottom:150px;left:0;right:0;text-align:center"><span class="pill" id="chez">🛍️ chez mon <b style="color:var(--gold)">personal shopper</b></span></div>
+  </div>
+
+  <!-- 2. QUESTION -->
+  <div class="layer center" id="s2">
+    <img src="veste.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(30px) brightness(.35)">
+    <div class="glow"></div>
+    <div id="q" style="position:relative;display:grid;gap:26px;justify-items:center">
+      <div class="cap" style="font-size:110px">C'est quoi un</div>
+      <div class="cap gold" style="font-size:150px">personal<br>shopper ?</div>
+      <div style="font-size:170px" id="qe">🤔</div>
+    </div>
+  </div>
+
+  <!-- 3. EXPLICATION -->
+  <div class="layer" id="s3" style="background:radial-gradient(60% 40% at 50% 38%, rgba(212,175,55,.22), transparent 70%), #050507">
+    <div class="cap" style="position:absolute;top:150px;left:0;right:0;text-align:center;font-size:70px;color:#bbb">Personal shopper =</div>
+    <div class="beat" id="b1"><div class="emo">🌏</div><div class="cap txt">Une personne <span class="gold">à l'étranger</span></div></div>
+    <div class="beat" id="b2"><div class="emo">🔎</div><div class="cap txt">Qui cherche des <span class="gold">runnings</span> pour toi</div></div>
+    <div class="beat" id="b3"><div class="emo">🛍️</div><div class="cap txt">Sur les sites <span class="gold">d'occasion</span> de son pays</div></div>
+    <div class="beat" id="b4"><div class="emo">📦</div><div class="cap txt">Et te les <span class="gold">envoie</span> 🇫🇷</div></div>
+    <div class="dots"><i id="d1"></i><i id="d2"></i><i id="d3"></i><i id="d4"></i></div>
+  </div>
+
+  <!-- 4. WECHAT -->
+  <div class="layer" id="s4" style="background:radial-gradient(60% 40% at 50% 55%, rgba(7,193,96,.18), transparent 70%), #050507">
+    <div class="cap" style="position:absolute;top:150px;left:40px;right:40px;text-align:center;font-size:84px">Mes personal shoppers</div>
+    <div style="position:absolute;top:400px;left:0;right:0;text-align:center"><span class="wechat" id="wc">💬 Contacts WeChat</span></div>
+    <div class="phone" id="phone"><img src="wechat-flou.jpg" alt=""><div class="lock" id="lock">🔒 Réservé aux membres</div></div>
+  </div>
+
+  <!-- 5. CTA -->
+  <div class="layer center" id="s5" style="background:radial-gradient(60% 40% at 50% 45%, rgba(212,175,55,.3), transparent 70%), #050507">
+    <div style="display:grid;gap:46px;justify-items:center;padding:0 60px" id="ctaBox">
+      <div class="cap" style="font-size:96px">Tous mes contacts sont dans mon</div>
+      <div class="cap gold" style="font-size:130px">groupe privé 🔒</div>
+      <div class="cta" id="cta">Lien en bio 👆</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const TOTAL = 15;
+  const $ = (id) => document.getElementById(id);
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const prog = (t, a, b) => clamp((t - a) / (b - a));
+  const outCubic = (x) => 1 - Math.pow(1 - x, 3);
+  const outBack = (x) => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+  // opacity window: fade in over fi, out over fo
+  const win = (t, a, b, fi = .12, fo = .12) => Math.min(prog(t, a, a + fi), 1 - prog(t, b - fo, b));
+  // slam: big -> 1 with overshoot
+  const slam = (t, at, from = 2.4, d = .28) => { const p = prog(t, at, at + d); return t < at ? 0 : from + (1 - from) * outBack(p); };
+  const shake = (t, at, amp = 18, d = .3) => { const p = prog(t, at, at + d); if (t < at || p >= 1) return [0, 0]; const k = (1 - p) * amp; return [Math.sin(t * 90) * k, Math.cos(t * 77) * k]; };
+  const pop = (el, t, at, d = .22, base = '') => { const p = prog(t, at, at + d); el.style.opacity = t < at ? 0 : 1; el.style.transform = `${base} scale(${t < at ? .4 : .4 + .6 * outBack(p)}) translateY(${(1 - outCubic(p)) * 30}px)`; };
+
+  window.render = (t) => {
+    $('bar').style.width = (t / TOTAL * 100) + '%';
+    // flashes on beats
+    const flashes = [0, 1.0, 2.25, 3.2, 10.0, 12.8];
+    let f = 0; flashes.forEach((a) => { const p = prog(t, a, a + .12); if (t >= a && p < 1) f = Math.max(f, .55 * (1 - p)); });
+    $('flash').style.opacity = f;
+
+    // ---- S1 hook 0 -> 3.25
+    const s1 = $('s1'); s1.style.opacity = win(t, 0, 3.25, .01, .1);
+    const [sx, sy] = shake(t, 1.0, 22); const [sx2, sy2] = shake(t, 2.25, 30);
+    const z = 1.04 + .14 * prog(t, 0, 3.25);
+    s1.style.transform = `translate(${sx + sx2}px, ${sy + sy2}px)`;
+    $('veste').style.transform = `scale(${z})`;
+    pop($('w1'), t, 0.0); pop($('w2'), t, 0.25); pop($('w3'), t, 0.5);
+    const so = slam(t, 1.0); $('tagOld').style.opacity = t < 1 ? 0 : 1; $('tagOld').style.transform = `scale(${so}) rotate(-8deg)`;
+    $('strike').style.transform = `rotate(-12deg) scaleX(${outCubic(prog(t, 1.75, 1.95))})`;
+    const sn = slam(t, 2.25, 3); $('tagNew').style.opacity = t < 2.25 ? 0 : 1; $('tagNew').style.transform = `scale(${sn}) rotate(6deg)`;
+    pop($('unite'), t, 2.45);
+    pop($('chez'), t, 1.3);
+
+    // ---- S2 question 3.2 -> 5.0
+    const s2 = $('s2'); s2.style.opacity = win(t, 3.2, 5.0, .08, .1);
+    const qp = prog(t, 3.2, 3.5); $('q').style.transform = `scale(${.6 + .4 * outBack(qp) + .05 * prog(t, 3.5, 5)})`;
+    $('qe').style.transform = `rotate(${Math.sin(t * 9) * 12}deg)`;
+
+    // ---- S3 explanation 5.0 -> 10.0 (4 beats)
+    const s3 = $('s3'); s3.style.opacity = win(t, 5.0, 10.0, .08, .1);
+    const beats = [5.0, 6.25, 7.5, 8.75];
+    beats.forEach((a, i) => {
+      const el = $('b' + (i + 1)); const b = a + 1.25;
+      const pin = prog(t, a, a + .25), pout = prog(t, b - .15, b);
+      el.style.opacity = t < a || t > b ? 0 : Math.min(1, pin * 2) * (1 - pout);
+      el.style.transform = `translateX(${(1 - outCubic(pin)) * 160 - outCubic(pout) * 160}px) scale(${.85 + .15 * outBack(pin)})`;
+      el.querySelector('.emo').style.transform = `translateY(${Math.sin((t - a) * 8) * -14}px) rotate(${Math.sin((t - a) * 6) * 6}deg)`;
+      $('d' + (i + 1)).className = t >= a ? 'on' : '';
+    });
+
+    // ---- S4 wechat 10.0 -> 12.8
+    const s4 = $('s4'); s4.style.opacity = win(t, 10.0, 12.8, .08, .1);
+    const pp = outCubic(prog(t, 10.0, 10.45));
+    $('phone').style.transform = `translateY(${(1 - pp) * 700}px) rotate(${(1 - pp) * 8}deg) scale(${1 + .04 * prog(t, 10.45, 12.8)})`;
+    pop($('wc'), t, 10.25);
+    pop($('lock'), t, 10.9, .22, 'translate(-50%, -50%)');
+
+    // ---- S5 CTA 12.8 -> 15
+    const s5 = $('s5'); s5.style.opacity = win(t, 12.8, 15.01, .08, .01);
+    const cp = prog(t, 12.8, 13.1); $('ctaBox').style.transform = `scale(${.7 + .3 * outBack(cp)})`;
+    $('cta').style.transform = `scale(${t < 13.3 ? 0 : outBack(prog(t, 13.3, 13.55)) * (1 + .05 * Math.sin((t - 13.3) * 9))})`;
+  };
+  window.TOTAL = TOTAL;
+  render(0);
+</script>
+</body>
+</html>
