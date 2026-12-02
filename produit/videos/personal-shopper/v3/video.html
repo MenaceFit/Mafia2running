@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<style>
+  :root { --gold: #D4AF37; --hi: #FBE9A8; --lo: #A8822A; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+  body { font-family: "Inter Display", Inter, "Noto Color Emoji", sans-serif; color: #fff; }
+  .stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #050507; }
+  .layer { position: absolute; inset: 0; opacity: 0; will-change: transform, opacity; }
+  .center { display: grid; place-items: center; align-content: center; text-align: center; }
+  .cap { font-weight: 900; letter-spacing: -.02em; line-height: 1.02; text-transform: uppercase;
+    -webkit-text-stroke: 3px #000; paint-order: stroke fill; text-shadow: 0 8px 0 rgba(0,0,0,.35), 0 0 40px rgba(0,0,0,.6); }
+  .gold { background: linear-gradient(135deg, var(--hi), var(--gold) 50%, var(--lo)); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 0; text-shadow: none; filter: drop-shadow(0 6px 0 rgba(0,0,0,.6)) drop-shadow(0 0 28px rgba(212,175,55,.6)); }
+  .word { display: inline-block; }
+  .tag { position: absolute; padding: 18px 40px; border-radius: 28px; font-weight: 900; font-size: 150px; line-height: 1; letter-spacing: -.04em; }
+  .tag--white { background: #fff; color: #111; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+  .tag--gold { background: linear-gradient(135deg, var(--hi), var(--gold) 50%, var(--lo)); color: #111; box-shadow: 0 0 80px rgba(212,175,55,.9), 0 20px 60px rgba(0,0,0,.6); }
+  .pill { display: inline-flex; align-items: center; gap: 14px; padding: 18px 34px; border-radius: 999px; font-weight: 800; font-size: 46px; background: rgba(0,0,0,.72); border: 3px solid rgba(212,175,55,.8); box-shadow: 0 0 30px rgba(212,175,55,.5); }
+  .bar { position: absolute; top: 0; left: 0; height: 12px; background: linear-gradient(90deg, var(--lo), var(--hi)); box-shadow: 0 0 20px var(--gold); z-index: 50; }
+  .flash { position: absolute; inset: 0; background: #fff; opacity: 0; z-index: 40; pointer-events: none; }
+  .glow { position: absolute; inset: -20%; background: radial-gradient(40% 30% at 50% 40%, rgba(212,175,55,.35), transparent 70%); }
+  .shade { position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,.85) 0%, rgba(0,0,0,.1) 26%, rgba(0,0,0,.05) 60%, rgba(0,0,0,.85) 100%); }
+  .photo { position: absolute; left: 0; width: 1080px; object-fit: cover; transform-origin: 50% 45%; }
+  .beat { position: absolute; left: 70px; right: 70px; top: 640px; display: grid; justify-items: center; gap: 40px; text-align: center; opacity: 0; }
+  .beat .emo { font-size: 230px; line-height: 1; filter: drop-shadow(0 0 40px rgba(212,175,55,.5)); }
+  .beat .txt { font-size: 92px; }
+  .dots { position: absolute; bottom: 330px; left: 0; right: 0; display: flex; justify-content: center; gap: 22px; }
+  .dots i { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.2); border: 3px solid rgba(212,175,55,.6); }
+  .dots i.on { background: var(--gold); box-shadow: 0 0 20px var(--gold); }
+  .phone { position: absolute; left: 50%; top: 600px; width: 560px; height: 1176px; margin-left: -280px; border-radius: 64px; overflow: hidden; border: 10px solid #1b1b1b; box-shadow: 0 0 0 4px rgba(212,175,55,.7), 0 0 90px rgba(212,175,55,.45), 0 40px 90px rgba(0,0,0,.8); background: #111; }
+  .phone img { width: 100%; height: 100%; object-fit: cover; }
+  .lock { position: absolute; left: 50%; top: 50%; padding: 22px 34px; border-radius: 24px; background: rgba(0,0,0,.75); border: 3px solid var(--gold); font-weight: 900; font-size: 38px; white-space: nowrap; }
+  .wechat { display: inline-flex; align-items: center; gap: 16px; padding: 16px 34px; border-radius: 999px; background: #07c160; color: #fff; font-weight: 900; font-size: 56px; box-shadow: 0 0 50px rgba(7,193,96,.7); }
+  .cta { display: inline-flex; padding: 34px 70px; border-radius: 999px; font-weight: 900; font-size: 84px; color: #111; background: linear-gradient(135deg, var(--hi), var(--gold) 50%, var(--lo)); box-shadow: 0 0 0 6px rgba(255,236,170,.5) inset, 0 0 90px rgba(212,175,55,.9); }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="bar" id="bar"></div>
+  <div class="flash" id="flash"></div>
+
+  <!-- 1a. HOOK : le bas Running Division (voix 0 -> 2.5) -->
+  <div class="layer" id="s1">
+    <img id="bas" class="photo" src="bas.jpg" alt="" style="top:330px;height:1290px">
+    <div class="shade"></div>
+    <div class="cap" style="position:absolute;top:120px;left:40px;right:40px;text-align:center;font-size:100px">
+      <span class="word" id="a1">J'ai trouvé</span> <span class="word" id="a2">ce bas</span><br>
+      <span class="word gold" id="a3" style="font-size:108px">Running Division</span>
+    </div>
+    <div id="tag60" class="tag tag--white" style="right:90px;top:1180px">60 €</div>
+  </div>
+
+  <!-- 1b. HOOK : les deux vestes (voix 2.67 -> 6.0) -->
+  <div class="layer" id="s1b">
+    <img id="veste" class="photo" src="veste.jpg" alt="" style="top:300px;height:1445px">
+    <div class="shade"></div>
+    <div class="cap" style="position:absolute;top:120px;left:40px;right:40px;text-align:center;font-size:100px">
+      <span class="word" id="b1w">Et ces</span> <span class="word gold" id="b2w" style="font-size:118px">deux vestes</span>
+    </div>
+    <div id="tag45" class="tag tag--gold" style="right:90px;top:1150px">45 €</div>
+    <div class="cap" id="unite" style="position:absolute;right:110px;top:1345px;font-size:64px">l'unité 🤯</div>
+    <div style="position:absolute;bottom:150px;left:0;right:0;text-align:center"><span class="pill" id="chez">🛍️ chez mon <b style="color:var(--gold)">personal shopper</b></span></div>
+  </div>
+
+  <!-- 2. QUESTION (voix 6.33 -> 7.4) -->
+  <div class="layer center" id="s2">
+    <img src="veste.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(30px) brightness(.35)">
+    <div class="glow"></div>
+    <div id="q" style="position:relative;display:grid;gap:26px;justify-items:center">
+      <div class="cap" style="font-size:110px">Un</div>
+      <div class="cap gold" style="font-size:160px">personal<br>shopper ?</div>
+      <div style="font-size:170px" id="qe">🤔</div>
+    </div>
+  </div>
+
+  <!-- 3. EXPLICATION (voix 7.4 -> 11.8) -->
+  <div class="layer" id="s3" style="background:radial-gradient(60% 40% at 50% 38%, rgba(212,175,55,.22), transparent 70%), #050507">
+    <div class="cap" style="position:absolute;top:150px;left:0;right:0;text-align:center;font-size:70px;color:#bbb">Personal shopper =</div>
+    <div class="beat" id="e1"><div class="emo">🔎</div><div class="cap txt">Quelqu'un qui cherche des <span class="gold">runnings</span> pour toi</div></div>
+    <div class="beat" id="e2"><div class="emo">🌏</div><div class="cap txt">Sur les sites <span class="gold">d'occasion</span> de son pays</div></div>
+    <div class="beat" id="e3"><div class="emo">📦</div><div class="cap txt">Et qui te les <span class="gold">envoie</span> 🇫🇷</div></div>
+    <div class="dots"><i id="d1"></i><i id="d2"></i><i id="d3"></i></div>
+  </div>
+
+  <!-- 4. WECHAT (voix 11.96 -> 13.75) -->
+  <div class="layer" id="s4" style="background:radial-gradient(60% 40% at 50% 55%, rgba(7,193,96,.18), transparent 70%), #050507">
+    <div class="cap" style="position:absolute;top:150px;left:40px;right:40px;text-align:center;font-size:84px">Les miens</div>
+    <div style="position:absolute;top:330px;left:0;right:0;text-align:center"><span class="wechat" id="wc">💬 Contacts WeChat</span></div>
+    <div class="phone" id="phone"><img src="wechat-flou.jpg" alt=""><div class="lock" id="lock">🔒 Réservé aux membres</div></div>
+  </div>
+
+  <!-- 5. CTA (voix 13.8 -> 16.3) -->
+  <div class="layer center" id="s5" style="background:radial-gradient(60% 40% at 50% 45%, rgba(212,175,55,.3), transparent 70%), #050507">
+    <div style="display:grid;gap:46px;justify-items:center;padding:0 60px" id="ctaBox">
+      <div class="cap" style="font-size:96px">Tous dans mon</div>
+      <div class="cap gold" style="font-size:140px">groupe privé 🔒</div>
+      <div class="cta" id="cta">Lien en bio 👆</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Timings calés sur la voix ElevenLabs (pauses détectées : 2.50, 3.59, 5.75, 5.97-6.33, 10.74, 11.64-11.96, 13.40-13.81, 15.29-15.60)
+  const TOTAL = 16.6;
+  const $ = (id) => document.getElementById(id);
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const prog = (t, a, b) => clamp((t - a) / (b - a));
+  const outCubic = (x) => 1 - Math.pow(1 - x, 3);
+  const outBack = (x) => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+  const win = (t, a, b, fi = .1, fo = .1) => Math.min(prog(t, a, a + fi), 1 - prog(t, b - fo, b));
+  const slam = (t, at, from = 2.4, d = .28) => { const p = prog(t, at, at + d); return t < at ? 0 : from + (1 - from) * outBack(p); };
+  const shake = (t, at, amp = 18, d = .3) => { const p = prog(t, at, at + d); if (t < at || p >= 1) return [0, 0]; const k = (1 - p) * amp; return [Math.sin(t * 90) * k, Math.cos(t * 77) * k]; };
+  const pop = (el, t, at, d = .22, base = '') => { const p = prog(t, at, at + d); el.style.opacity = t < at ? 0 : 1; el.style.transform = `${base} scale(${t < at ? .4 : .4 + .6 * outBack(p)}) translateY(${(1 - outCubic(p)) * 30}px)`; };
+
+  window.render = (t) => {
+    $('bar').style.width = (t / TOTAL * 100) + '%';
+    const flashes = [0, 1.95, 2.62, 3.85, 6.33, 11.96, 13.8];
+    let f = 0; flashes.forEach((a) => { const p = prog(t, a, a + .12); if (t >= a && p < 1) f = Math.max(f, .5 * (1 - p)); });
+    $('flash').style.opacity = f;
+
+    // 1a. bas 0 -> 2.62
+    const s1 = $('s1'); s1.style.opacity = win(t, 0, 2.66, .01, .06);
+    const [ax, ay] = shake(t, 1.95, 24);
+    s1.style.transform = `translate(${ax}px, ${ay}px)`;
+    $('bas').style.transform = `scale(${1.05 + .12 * prog(t, 0, 2.62)})`;
+    pop($('a1'), t, 0.0); pop($('a2'), t, 0.45); pop($('a3'), t, 0.9);
+    $('tag60').style.opacity = t < 1.95 ? 0 : 1; $('tag60').style.transform = `scale(${slam(t, 1.95)}) rotate(-6deg)`;
+
+    // 1b. vestes 2.62 -> 6.33
+    const s1b = $('s1b'); s1b.style.opacity = win(t, 2.62, 6.33, .04, .1);
+    const [bx, by] = shake(t, 3.85, 28);
+    s1b.style.transform = `translate(${bx}px, ${by}px)`;
+    $('veste').style.transform = `scale(${1.18 - .12 * outCubic(prog(t, 2.62, 3.0)) + .1 * prog(t, 3.0, 6.33)})`;
+    pop($('b1w'), t, 2.67); pop($('b2w'), t, 3.0);
+    $('tag45').style.opacity = t < 3.85 ? 0 : 1; $('tag45').style.transform = `scale(${slam(t, 3.85, 3)}) rotate(6deg)`;
+    pop($('unite'), t, 4.4);
+    pop($('chez'), t, 4.85);
+
+    // 2. question 6.33 -> 7.4
+    const s2 = $('s2'); s2.style.opacity = win(t, 6.33, 7.45, .06, .08);
+    $('q').style.transform = `scale(${.6 + .4 * outBack(prog(t, 6.33, 6.6)) + .05 * prog(t, 6.6, 7.45)})`;
+    $('qe').style.transform = `rotate(${Math.sin(t * 9) * 12}deg)`;
+
+    // 3. explication 7.4 -> 11.96
+    const s3 = $('s3'); s3.style.opacity = win(t, 7.4, 11.96, .06, .08);
+    const beats = [[7.4, 9.05], [9.05, 10.85], [10.85, 11.96]];
+    beats.forEach(([a, b], i) => {
+      const el = $('e' + (i + 1));
+      const pin = prog(t, a, a + .25), pout = prog(t, b - .15, b);
+      el.style.opacity = t < a || t > b ? 0 : Math.min(1, pin * 2) * (1 - pout);
+      el.style.transform = `translateX(${(1 - outCubic(pin)) * 160 - outCubic(pout) * 160}px) scale(${.85 + .15 * outBack(pin)})`;
+      el.querySelector('.emo').style.transform = `translateY(${Math.sin((t - a) * 8) * -14}px) rotate(${Math.sin((t - a) * 6) * 6}deg)`;
+      $('d' + (i + 1)).className = t >= a ? 'on' : '';
+    });
+
+    // 4. wechat 11.96 -> 13.8
+    const s4 = $('s4'); s4.style.opacity = win(t, 11.96, 13.8, .06, .08);
+    const pp = outCubic(prog(t, 11.96, 12.4));
+    $('phone').style.transform = `translateY(${(1 - pp) * 700}px) rotate(${(1 - pp) * 8}deg) scale(${1 + .04 * prog(t, 12.4, 13.8)})`;
+    pop($('wc'), t, 12.5);
+    pop($('lock'), t, 12.9, .22, 'translate(-50%, -50%)');
+
+    // 5. CTA 13.8 -> fin
+    const s5 = $('s5'); s5.style.opacity = win(t, 13.8, TOTAL + .01, .06, .01);
+    $('ctaBox').style.transform = `scale(${.7 + .3 * outBack(prog(t, 13.8, 14.1))})`;
+    $('cta').style.transform = `scale(${t < 15.6 ? 0 : outBack(prog(t, 15.6, 15.85)) * (1 + .05 * Math.sin((t - 15.6) * 9))})`;
+  };
+  window.TOTAL = TOTAL;
+  render(0);
+</script>
+</body>
+</html>
